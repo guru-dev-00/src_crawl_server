@@ -1,0 +1,40 @@
+{
+  "ts-node": {
+    "files": true
+  },
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "commonjs",
+    "sourceMap": true,
+    "outDir": "./build",
+    "rootDir": "./src",
+    "removeComments": true,
+    "noImplicitAny": false,
+    "strictNullChecks": true,
+    "noImplicitThis": true,
+    "alwaysStrict": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowJs": true,
+    "moduleResolution": "node",
+    "typeRoots": [
+      "node_modules/@types",
+      "node_modules/guru/@types",
+      "node_modules/guru-server/@types",
+      "node_modules/guru-server/node_modules/guru/@types",
+      "src/@types"
+    ],
+    "inlineSources": true
+  },
+  "exclude": [
+    "node_modules",
+    "scripts"
+  ],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.js",
+    "src/@types/**/*.d.ts"
+  ]
+}

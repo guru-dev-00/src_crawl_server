@@ -1,0 +1,9 @@
+POST {{host}}
+Content-Type: application/json
+
+{
+    "startAt": "2025-11-01",
+    "endAt": "2025-11-30"
+}
+
+###

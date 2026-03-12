@@ -1,0 +1,56 @@
+image: atlassian/pipelines-awscli:1.6.1
+
+pipelines:
+  custom:
+    TEST:
+      - step:
+          name: "Upload to S3"
+          script:
+            - zip -r application.zip build config package.json package-lock.json
+            - aws s3 cp application.zip s3://$S3_BUCKET/tc-crawl-server/test/application.zip
+      - step:
+          name: "Deploy to TEST"
+          deployment: TEST
+          script:
+            - |
+              aws ssm send-command \
+                --instance-ids "$TEST_EC2_INSTANCE_ID" \
+                --document-name "AWS-RunShellScript" \
+                --parameters 'commands=[
+                  "cd /home/ec2-user",
+                  "aws s3 cp s3://'$S3_BUCKET'/tc-crawl-server/test/application.zip .",
+                  "rm -rf tc-crawl-server",
+                  "unzip -o application.zip -d tc-crawl-server",
+                  "cd tc-crawl-server",
+                  "npm ci",
+                  "npx playwright install chromium",
+                  "pm2 restart tc-crawl-server || MODE=TEST pm2 start build/app.js --name tc-crawl-server",
+                  "pm2 save"
+                ]' \
+                --output text
+    PROD:
+      - step:
+          name: "Upload to S3"
+          script:
+            - zip -r application.zip build config package.json package-lock.json
+            - aws s3 cp application.zip s3://$S3_BUCKET/tc-crawl-server/prod/application.zip
+      - step:
+          name: "Deploy to PROD"
+          deployment: PROD
+          script:
+            - |
+              aws ssm send-command \
+                --instance-ids "$PROD_EC2_INSTANCE_ID" \
+                --document-name "AWS-RunShellScript" \
+                --parameters 'commands=[
+                  "cd /home/ec2-user",
+                  "aws s3 cp s3://'$S3_BUCKET'/tc-crawl-server/prod/application.zip .",
+                  "rm -rf tc-crawl-server",
+                  "unzip -o application.zip -d tc-crawl-server",
+                  "cd tc-crawl-server",
+                  "npm ci",
+                  "npx playwright install chromium",
+                  "pm2 restart tc-crawl-server || MODE=PROD pm2 start build/app.js --name tc-crawl-server",
+                  "pm2 save"
+                ]' \
+                --output text
